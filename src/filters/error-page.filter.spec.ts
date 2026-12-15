@@ -3,6 +3,7 @@ import {
   BadRequestException,
   Logger,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { ErrorPageFilter } from './error-page.filter';
 
@@ -17,7 +18,12 @@ describe('ErrorPageFilter', () => {
 
   function run(exception: unknown, accepted = 'html') {
     const req = { method: 'GET', path: '/', accepts: () => accepted };
-    const res = { status: jest.fn(), render: jest.fn(), json: jest.fn() };
+    const res = {
+      status: jest.fn().mockReturnThis(),
+      render: jest.fn(),
+      json: jest.fn(),
+      redirect: jest.fn(),
+    };
     const host = {
       switchToHttp: () => ({ getRequest: () => req, getResponse: () => res }),
     } as unknown as ArgumentsHost;
@@ -60,6 +66,13 @@ describe('ErrorPageFilter', () => {
       expect.objectContaining({ status, messages, isLoggedIn: false }),
       expect.any(Function),
     );
+  });
+
+  it('sends logged-out visitors to the login page', () => {
+    const res = run(new UnauthorizedException());
+
+    expect(res.redirect).toHaveBeenCalledWith('/mystore/login');
+    expect(res.render).not.toHaveBeenCalled();
   });
 
   it('answers with JSON when the client asks for it', () => {

@@ -10,7 +10,6 @@ import session from 'express-session';
 import methodOverride from 'method-override';
 import { join } from 'path';
 import { AppModule } from './app.module';
-import { ErrorPageFilter } from './filters/error-page.filter';
 
 const MySQLStore = MySQLStoreFactory(session);
 
@@ -44,7 +43,6 @@ async function bootstrap() {
   );
   app.use(cookieParser());
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
-  app.useGlobalFilters(new ErrorPageFilter());
 
   await app.listen(config.get<string>('PORT') ?? 3000);
 }

@@ -3,6 +3,7 @@ import { Body, Controller, Logger, Post, Req, Res } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import type { Request, Response } from 'express';
 import 'express-session';
+import { Public } from 'src/auth/decorators/public.decorator';
 import { UserDTO } from 'src/DTO/user.dto';
 import { UserService } from 'src/user/service/user.service';
 
@@ -15,6 +16,7 @@ export class UserController {
     private readonly jwtService: JwtService,
   ) {}
 
+  @Public()
   @Post('sign-up')
   async signUp(@Body() user: UserDTO, @Res() res: Response) {
     try {
@@ -38,6 +40,7 @@ export class UserController {
     }
   }
 
+  @Public()
   @Post('login')
   async login(
     @Body() user: UserDTO,
@@ -81,6 +84,7 @@ export class UserController {
     }
   }
 
+  @Public()
   @Post('logout')
   logout(@Res() res: Response, @Req() req: Request) {
     req.session.destroy((err) => {

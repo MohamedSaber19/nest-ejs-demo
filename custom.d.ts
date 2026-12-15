@@ -1,10 +1,9 @@
-import { User } from './src/entities/user';
+import type { AuthUser } from './src/auth/auth-user.type';
 
 declare global {
   namespace Express {
     interface Request {
-      // Taken from the JWT, which only holds the username.
-      user?: Pick<User, 'username'>;
+      user?: AuthUser;
     }
   }
 }

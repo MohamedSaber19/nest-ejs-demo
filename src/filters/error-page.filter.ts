@@ -38,25 +38,30 @@ export class ErrorPageFilter implements ExceptionFilter {
 
     const title = TITLES[status] ?? 'Something went wrong';
     const messages = this.getMessages(exception, status);
-    res.status(status);
 
     if (req.accepts(['html', 'json']) === 'json') {
-      res.json({ statusCode: status, message: messages });
+      res.status(status).json({ statusCode: status, message: messages });
+      return;
+    }
+    if (status === 401) {
+      res.redirect('/mystore/login');
       return;
     }
     const isLoggedIn = Boolean(req.user);
-    res.render(
-      'error',
-      { status, title, messages, isLoggedIn },
-      (error: Error | null, html: string) => {
-        if (error) {
-          this.logger.error('Could not render the error page', error.stack);
-          res.type('text').send(`${title}\n${messages.join('\n')}`);
-          return;
-        }
-        res.send(html);
-      },
-    );
+    res
+      .status(status)
+      .render(
+        'error',
+        { status, title, messages, isLoggedIn },
+        (error: Error | null, html: string) => {
+          if (error) {
+            this.logger.error('Could not render the error page', error.stack);
+            res.type('text').send(`${title}\n${messages.join('\n')}`);
+            return;
+          }
+          res.send(html);
+        },
+      );
   }
 
   private getStatus(exception: unknown): number {

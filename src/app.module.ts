@@ -1,13 +1,10 @@
-import {
-  MiddlewareConsumer,
-  Module,
-  NestModule,
-  RequestMethod,
-} from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
-import { AuthMiddleware } from './middleware/auth/auth.middleware';
+import { AuthGuard } from './auth/guards/auth.guard';
+import { ErrorPageFilter } from './filters/error-page.filter';
 import { CurrentUserMiddleware } from './middleware/current-user/current-user.middleware';
 import { ProductModule } from './products/module/product/product.module';
 import { UserModule } from './user/module/user.module';
@@ -33,34 +30,13 @@ import { UserModule } from './user/module/user.module';
     UserModule,
   ],
   controllers: [AppController],
+  providers: [
+    { provide: APP_GUARD, useClass: AuthGuard },
+    { provide: APP_FILTER, useClass: ErrorPageFilter },
+  ],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
     consumer.apply(CurrentUserMiddleware).forRoutes('*');
-    consumer
-      .apply(AuthMiddleware)
-      .exclude(
-        {
-          path: '/mystore/login',
-          method: RequestMethod.ALL,
-        },
-        {
-          path: '/mystore/sign-up',
-          method: RequestMethod.ALL,
-        },
-        {
-          path: '/user/logout',
-          method: RequestMethod.ALL,
-        },
-        {
-          path: 'user/login',
-          method: RequestMethod.ALL,
-        },
-        {
-          path: 'user/sign-up',
-          method: RequestMethod.POST,
-        },
-      )
-      .forRoutes('*');
   }
 }

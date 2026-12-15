@@ -1,44 +1,37 @@
 import { JwtService } from '@nestjs/jwt';
 import type { Request, Response } from 'express';
-import { AuthMiddleware } from '../auth/auth.middleware';
 import { CurrentUserMiddleware } from './current-user.middleware';
 
-describe('CurrentUserMiddleware and AuthMiddleware', () => {
+describe('CurrentUserMiddleware', () => {
   const jwtService = new JwtService({ secret: 'test-secret' });
 
   function run(token?: string) {
     const req = { session: { token } } as unknown as Request;
-    const redirect = jest.fn();
-    const res = { locals: {}, redirect } as unknown as Response;
-    const reachedPage = jest.fn();
+    const res = { locals: {} } as unknown as Response;
+    const next = jest.fn();
 
-    new CurrentUserMiddleware(jwtService).use(req, res, () =>
-      new AuthMiddleware().use(req, res, reachedPage),
-    );
-    return { req, res, redirect, reachedPage };
+    new CurrentUserMiddleware(jwtService).use(req, res, next);
+    return { req, res, next };
   }
 
-  it('lets a user with a valid token through', () => {
-    const { req, res, redirect, reachedPage } = run(
-      jwtService.sign({ username: 'alice' }),
-    );
+  it('identifies a user with a valid token', () => {
+    const { req, res, next } = run(jwtService.sign({ username: 'alice' }));
 
     expect(req.user).toEqual({ username: 'alice' });
     expect(res.locals.isLoggedIn).toBe(true);
-    expect(reachedPage).toHaveBeenCalled();
-    expect(redirect).not.toHaveBeenCalled();
+    expect(next).toHaveBeenCalled();
   });
 
   it.each([
     ['no token', undefined],
     ['an invalid token', 'not-a-token'],
     ['an expired token', jwtService.sign({ username: 'alice', exp: 1 })],
-  ])('redirects to login with %s', (_case, token) => {
-    const { res, redirect, reachedPage } = run(token);
+  ])('treats %s as logged out, without blocking', (_case, token) => {
+    const { req, res, next } = run(token);
 
+    expect(req.user).toBeUndefined();
     expect(res.locals.isLoggedIn).toBe(false);
-    expect(redirect).toHaveBeenCalledWith('/mystore/login');
-    expect(reachedPage).not.toHaveBeenCalled();
+    expect(next).toHaveBeenCalled();
   });
 
   it('does not leak login state between requests', () => {
