@@ -15,11 +15,18 @@
       crossorigin="anonymous"
     ></script>
     <title>My Store</title>
+    <style>
+      /* Same height for every image, shown whole instead of cropped. */
+      .product-image {
+        height: 160px;
+        object-fit: contain;
+      }
+    </style>
   </head>
   <body>
     <%- include('includes/navbar') %>
     <div>
-        <div class="p-3">
+        <div class="container py-4">
             <% if (products.length === 0) { %>
                 <p class="text-center fs-4">
                     No products available<br/>
@@ -28,25 +35,25 @@
                     <% } %>
                 </p>
             <% } else { %>
-                <div class="row row-cols-1 row-cols-md-3 g-4">
+                <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-3">
                     <% products.forEach(product => { %>
                         <div class="col">
                             <div class="card h-100">
                                 <% if (product.image) { %>
-                                <img src="/uploads/<%= product.image %>" class="card-img-top" alt="<%= product.name %>" />
+                                <img src="/uploads/<%= product.image %>" class="card-img-top product-image" alt="<%= product.name %>" />
                                 <% } else { %>
-                                <div class="card-img-top bg-light text-secondary text-center py-5">No image</div>
+                                <div class="card-img-top product-image bg-light text-secondary d-flex align-items-center justify-content-center">No image</div>
                                 <% } %>
                                 <div class="card-body">
-                                    <h5 class="card-title"><%= product.name %></h5>
-                                    <p class="card-text"><strong>Price:</strong> $<%= product.price %></p>
+                                    <h5 class="card-title fs-6 text-truncate" title="<%= product.name %>"><%= product.name %></h5>
+                                    <p class="card-text small"><strong>Price:</strong> $<%= product.price %></p>
                                 </div>
                                 <% if (isLoggedIn) { %>
                                 <div class="card-footer">
-                                    <a href="/product/getById/<%= product.id %>" class="btn btn-primary">Edit</a>
+                                    <a href="/product/getById/<%= product.id %>" class="btn btn-sm btn-primary">Edit</a>
                                     <form action="/product/delete/<%= product.id %>?_method=DELETE" method="POST" class="d-inline">
                                         <input type="hidden" name="_method" value="DELETE">
-                                        <button type="submit" class="btn btn-danger">Delete</button>
+                                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                                     </form>
                                 </div>
                                 <% } %>
