@@ -3,10 +3,25 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { rm } from 'fs/promises';
 import { basename, join } from 'path';
 import type { AuthUser } from 'src/auth/auth-user.type';
+import { ProductQueryDto } from 'src/DTO/product-query.dto';
 import { ProductDto } from 'src/DTO/product.dto';
 import { Product } from 'src/entities/product';
 import { UPLOADS_DIR } from 'src/products/config/image-upload.options';
-import { Repository } from 'typeorm';
+import { Like, Repository } from 'typeorm';
+
+export const PRODUCTS_PER_PAGE = 10;
+
+export interface ProductPage {
+  products: Product[];
+  total: number;
+  page: number;
+  totalPages: number;
+}
+
+/** `%` and `_` are wildcards in LIKE, so escape them to search for them. */
+function escapeLike(text: string): string {
+  return text.replace(/[\\%_]/g, '\\$&');
+}
 
 @Injectable()
 export class ProductService {
@@ -28,8 +43,16 @@ export class ProductService {
     return await this.productRepository.save(product);
   }
 
-  async getAllProducts(): Promise<Product[]> {
-    return this.productRepository.find({
+  async getProducts({ search, page }: ProductQueryDto): Promise<ProductPage> {
+    const where = search ? { name: Like(`%${escapeLike(search)}%`) } : {};
+
+    const total = await this.productRepository.count({ where });
+    const totalPages = Math.max(1, Math.ceil(total / PRODUCTS_PER_PAGE));
+    // A page past the end, such as an old link, shows the last page instead.
+    const currentPage = Math.min(page, totalPages);
+
+    const products = await this.productRepository.find({
+      where,
       relations: { owner: true },
       // List the fields so the owner's password hash is never loaded.
       select: {
@@ -40,10 +63,14 @@ export class ProductService {
         ownerId: true,
         owner: { id: true, username: true },
       },
-      order: {
-        price: 'ASC',
-      },
+      // The id decides between equal prices. Without it, a product could show
+      // up on two pages, or on none.
+      order: { price: 'ASC', id: 'ASC' },
+      skip: (currentPage - 1) * PRODUCTS_PER_PAGE,
+      take: PRODUCTS_PER_PAGE,
     });
+
+    return { products, total, page: currentPage, totalPages };
   }
 
   async getProductById(id: number): Promise<Product> {

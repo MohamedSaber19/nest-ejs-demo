@@ -2,6 +2,7 @@ import { Controller, Get, Query, Render } from '@nestjs/common';
 import type { AuthUser } from './auth/auth-user.type';
 import { CurrentUser } from './auth/decorators/current-user.decorator';
 import { Public } from './auth/decorators/public.decorator';
+import { ProductQueryDto } from './DTO/product-query.dto';
 import type { Product } from './entities/product';
 import { canEditProduct } from './products/policies/can-edit-product';
 import { ProductService } from './products/service/product/product.service';
@@ -12,10 +13,14 @@ export class AppController {
 
   @Get('home')
   @Render('home')
-  async renderPage(@CurrentUser() user: AuthUser) {
-    const products = await this.productService.getAllProducts();
+  async renderPage(
+    @Query() query: ProductQueryDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    const result = await this.productService.getProducts(query);
     return {
-      products,
+      ...result,
+      search: query.search,
       username: user.username,
       canEdit: (product: Product) => canEditProduct(user, product),
     };

@@ -28,7 +28,17 @@
     <div>
         <div class="container py-4">
             <h1 class="h4 mb-4">Welcome, <%= username %></h1>
-            <% if (products.length === 0) { %>
+            <form action="/mystore/home" method="GET" role="search" class="input-group mb-4" style="max-width: 400px">
+                <input type="search" name="search" class="form-control" maxlength="100"
+                    placeholder="Search products" aria-label="Search products" value="<%= search %>" />
+                <button type="submit" class="btn btn-outline-primary">Search</button>
+            </form>
+            <% if (products.length === 0 && search) { %>
+                <p class="text-center fs-4">
+                    No products match "<%= search %>"<br/>
+                    <a href="/mystore/home" class="btn btn-link">Show all products</a>
+                </p>
+            <% } else if (products.length === 0) { %>
                 <p class="text-center fs-4">
                     No products available<br/>
                     <% if (isLoggedIn) { %>
@@ -63,6 +73,21 @@
                         </div>
                     <% }); %>
                 </div>
+                <% if (totalPages > 1) { %>
+                <%
+                    // Keeps the search when moving between pages.
+                    const pageUrl = number => '/mystore/home?' + new URLSearchParams({ search, page: number });
+                %>
+                <nav aria-label="Product pages" class="d-flex justify-content-center align-items-center gap-3 mt-4">
+                    <% if (page > 1) { %>
+                        <a href="<%= pageUrl(page - 1) %>" class="btn btn-sm btn-outline-primary">Previous</a>
+                    <% } %>
+                    <span>Page <%= page %> of <%= totalPages %> (<%= total %> products)</span>
+                    <% if (page < totalPages) { %>
+                        <a href="<%= pageUrl(page + 1) %>" class="btn btn-sm btn-outline-primary">Next</a>
+                    <% } %>
+                </nav>
+                <% } %>
             <% } %>
         </div>     
     </div>

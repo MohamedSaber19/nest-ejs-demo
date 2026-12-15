@@ -71,7 +71,7 @@ pnpm run migration:run
 | --- | --- | --- |
 | `/mystore/sign-up` | Create an account | No |
 | `/mystore/login` | Log in | No |
-| `/mystore/home` | Product list | Yes |
+| `/mystore/home` | Product list, with optional `?search=` and `?page=` | Yes |
 | `/mystore/add-product` | Add a product | Yes |
 | `/product/getById/:id` | Edit a product | Yes |
 
