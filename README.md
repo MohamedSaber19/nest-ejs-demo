@@ -97,6 +97,8 @@ UPDATE users SET role = 'admin' WHERE username = 'your-username';
 
 ```bash
 pnpm run test      # unit tests
-pnpm run test:e2e  # needs a .env file and MySQL with its tables created
+pnpm run test:e2e  # needs MySQL and a .env file
 pnpm run lint
 ```
+
+The e2e tests create their own database, named after `DB_NAME` plus `_test`, and empty it on every run. Your own data is not touched.
