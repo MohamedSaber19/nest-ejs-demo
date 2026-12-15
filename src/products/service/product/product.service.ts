@@ -32,7 +32,10 @@ export class ProductService {
     private readonly productRepository: Repository<Product>,
   ) {}
 
-  async addProduct(productDto: ProductDto, owner: AuthUser): Promise<Product> {
+  async addProduct(
+    productDto: ProductDto,
+    owner: Pick<AuthUser, 'id'>,
+  ): Promise<Product> {
     const { name, price, image } = productDto;
     const product = this.productRepository.create({
       name,

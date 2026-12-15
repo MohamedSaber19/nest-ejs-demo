@@ -77,6 +77,14 @@ pnpm run migration:run
 
 Product images can be JPG, PNG, GIF, WebP or AVIF, up to 5 MB. They are stored in `public/uploads`, which is not committed.
 
+## Demo data
+
+```bash
+pnpm run seed
+```
+
+This adds 30 products owned by three demo accounts: `alice`, `bob` and `carol`, all with the password `password123`. Running it again only adds what is missing. Use it for local development only.
+
 ## Who can change products
 
 Everyone who is logged in can see all products and add their own. Only a product's owner or an admin can edit or delete it. New accounts are never admins; to make one an admin, run:
