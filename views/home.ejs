@@ -29,7 +29,7 @@
         <div class="container py-4">
             <h1 class="h4 mb-4">Welcome, <%= username %></h1>
             <form action="/mystore/home" method="GET" role="search" class="input-group mb-4" style="max-width: 400px">
-                <input type="search" name="search" class="form-control" maxlength="100"
+                <input type="search" name="search" id="searchInput" class="form-control" maxlength="100"
                     placeholder="Search products" aria-label="Search products" value="<%= search %>" />
                 <button type="submit" class="btn btn-outline-primary">Search</button>
             </form>
@@ -91,5 +91,16 @@
             <% } %>
         </div>     
     </div>
+    <script>
+      // The "search" event fires when the box's clear button is clicked, but not
+      // while typing, so deleting text to write a new search does not reload.
+      const searchInput = document.getElementById('searchInput');
+      searchInput.addEventListener('search', () => {
+        const isFiltered = new URLSearchParams(location.search).get('search');
+        if (!searchInput.value && isFiltered) {
+          location.href = '/mystore/home';
+        }
+      });
+    </script>
   </body>
 </html>
