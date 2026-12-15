@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+      crossorigin="anonymous"
+    />
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+      crossorigin="anonymous"
+    ></script>
+    <title><%= title %></title>
+  </head>
+  <body>
+    <%- include('includes/navbar') %>
+    <main class="container text-center mt-5" style="max-width: 600px">
+      <p class="display-1 fw-bold text-secondary mb-0"><%= status %></p>
+      <h1 class="h3 mb-4"><%= title %></h1>
+      <div class="alert <%= status >= 500 ? 'alert-danger' : 'alert-warning' %>" role="alert">
+        <% messages.forEach(message => { %>
+          <div><%= message %></div>
+        <% }); %>
+      </div>
+      <!-- Going back keeps what was typed in the form. -->
+      <button type="button" class="btn btn-primary" onclick="history.back()">Go back</button>
+      <a href="/mystore/home" class="btn btn-outline-secondary">Home</a>
+    </main>
+  </body>
+</html>

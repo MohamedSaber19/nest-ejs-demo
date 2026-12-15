@@ -5,7 +5,7 @@ import { extname } from 'path';
 
 export const UPLOADS_DIR = './public/uploads';
 
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5 MB
+export const MAX_IMAGE_SIZE_MB = 5;
 
 // The extension decides the content type the file is later served with.
 // SVG is left out on purpose because it can contain scripts.
@@ -20,7 +20,7 @@ export const imageUploadOptions: MulterOptions = {
       cb(null, `${uniqueSuffix}-${originalName}`);
     },
   }),
-  limits: { fileSize: MAX_IMAGE_SIZE },
+  limits: { fileSize: MAX_IMAGE_SIZE_MB * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     const extension = extname(file.originalname).toLowerCase();
     if (ALLOWED_EXTENSIONS.includes(extension)) {
