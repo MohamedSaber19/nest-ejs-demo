@@ -3,6 +3,8 @@ import type { MulterOptions } from '@nestjs/platform-express/multer/interfaces/m
 import { diskStorage } from 'multer';
 import { extname } from 'path';
 
+export const UPLOADS_DIR = './public/uploads';
+
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5 MB
 
 // The extension decides the content type the file is later served with.
@@ -11,7 +13,7 @@ const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.avif'];
 
 export const imageUploadOptions: MulterOptions = {
   storage: diskStorage({
-    destination: './public/uploads',
+    destination: UPLOADS_DIR,
     filename: (req, file, cb) => {
       const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
       const originalName = file.originalname.replace(/\s+/g, '-');
@@ -21,10 +23,7 @@ export const imageUploadOptions: MulterOptions = {
   limits: { fileSize: MAX_IMAGE_SIZE },
   fileFilter: (req, file, cb) => {
     const extension = extname(file.originalname).toLowerCase();
-    if (
-      ALLOWED_EXTENSIONS.includes(extension) &&
-      file.mimetype.startsWith('image/')
-    ) {
+    if (ALLOWED_EXTENSIONS.includes(extension)) {
       cb(null, true);
     } else {
       cb(

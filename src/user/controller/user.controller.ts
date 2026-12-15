@@ -1,13 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
-import {
-  Body,
-  Controller,
-  InternalServerErrorException,
-  Post,
-  Redirect,
-  Req,
-  Res,
-} from '@nestjs/common';
+import { Body, Controller, Logger, Post, Req, Res } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import type { Request, Response } from 'express';
 import 'express-session';
@@ -16,6 +8,8 @@ import { UserService } from 'src/user/service/user.service';
 
 @Controller('user')
 export class UserController {
+  private readonly logger = new Logger(UserController.name);
+
   constructor(
     private readonly userService: UserService,
     private readonly jwtService: JwtService,
@@ -27,7 +21,6 @@ export class UserController {
       const existingUser = await this.userService.findUserByUsername(
         user.username,
       );
-      console.log('Existing user:', existingUser);
       if (existingUser) {
         return res.redirect(
           '/mystore/sign-up?message=Username already exists. Please choose a different username.',
@@ -38,7 +31,7 @@ export class UserController {
         '/mystore/login?message=User created successfully. Please log in.',
       );
     } catch (error) {
-      console.error('Error during sign-up:', error);
+      this.logger.error('Error during sign-up', error);
       return res.redirect(
         '/mystore/sign-up?message=An error occurred during sign-up. Please try again.',
       );
@@ -61,10 +54,16 @@ export class UserController {
       if (passwordMatch) {
         const token = this.jwtService.sign({ username });
         req.session.token = token;
+        // Redirect only once the session is stored, so the next page sees it.
         req.session.save((err) => {
-          console.log(err);
+          if (err) {
+            this.logger.error('Failed to save session', err);
+            return res.redirect(
+              '/mystore/login?message=Could not log in. Please try again.',
+            );
+          }
+          res.redirect('/mystore/home');
         });
-        return res.redirect('/mystore/home');
       } else {
         req.session.destroy(() => {
           return res.redirect(
@@ -83,14 +82,13 @@ export class UserController {
   }
 
   @Post('logout')
-  @Redirect('/mystore/home', 302)
   logout(@Res() res: Response, @Req() req: Request) {
     req.session.destroy((err) => {
       if (err) {
-        throw new InternalServerErrorException('Failed to destroy session');
+        this.logger.error('Failed to destroy session', err);
       }
+      res.clearCookie('connect.sid', { path: '/' });
+      res.redirect('/mystore/home');
     });
-    res.clearCookie('connect.sid', { path: '/' });
-    return { message: 'Logout successful' };
   }
 }

@@ -29,7 +29,6 @@ export class ProductController {
     @Body() productDto: ProductDto,
     @UploadedFile() file: Express.Multer.File,
   ): Promise<string> {
-    console.log('Uploaded file:', file);
     if (file) {
       productDto.image = file.filename;
     }

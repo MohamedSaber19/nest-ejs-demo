@@ -4,13 +4,9 @@ import {
   NestModule,
   RequestMethod,
 } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
-import { AppService } from './app.service';
-import { Product } from './entities/product';
-
-import { JwtModule } from '@nestjs/jwt';
-import { User } from './entities/user';
 import { AuthMiddleware } from './middleware/auth/auth.middleware';
 import { CurrentUserMiddleware } from './middleware/current-user/current-user.middleware';
 import { ProductModule } from './products/module/product/product.module';
@@ -18,28 +14,25 @@ import { UserModule } from './user/module/user.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Product, User]),
-    TypeOrmModule.forRoot({
-      type: 'mysql',
-      host: 'localhost',
-      port: 3306,
-      username: 'root',
-      password: '',
-      database: 'nestmysql',
-      entities: [Product, User],
-      synchronize: true,
-      autoLoadEntities: true,
-      logging: true,
-    }),
-    JwtModule.register({
-      secret: 'my random secret !',
-      signOptions: { expiresIn: '60m' },
+    ConfigModule.forRoot({ isGlobal: true }),
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        type: 'mysql',
+        host: config.getOrThrow<string>('DB_HOST'),
+        port: Number(config.getOrThrow<string>('DB_PORT')),
+        username: config.getOrThrow<string>('DB_USERNAME'),
+        password: config.getOrThrow<string>('DB_PASSWORD'),
+        database: config.getOrThrow<string>('DB_NAME'),
+        autoLoadEntities: true,
+        synchronize: config.get<string>('DB_SYNCHRONIZE') === 'true',
+        logging: config.get<string>('DB_LOGGING') === 'true',
+      }),
     }),
     ProductModule,
     UserModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 import { ValidationPipe } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
@@ -14,22 +15,28 @@ const MySQLStore = MySQLStoreFactory(session);
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const config = app.get(ConfigService);
+  const sessionSecret = config.getOrThrow<string>('SESSION_SECRET');
+  if (!sessionSecret) {
+    throw new Error('SESSION_SECRET must not be empty');
+  }
+
   app.useStaticAssets(join(__dirname, '..', 'public'));
   app.setBaseViewsDir(join(__dirname, '..', 'views'));
   app.setViewEngine('ejs');
   app.use(methodOverride('_method'));
   app.use(
     session({
-      secret: 'my random secret !',
+      secret: sessionSecret,
       resave: false,
       saveUninitialized: false,
       store: new MySQLStore({
         connectionLimit: 10,
-        host: 'localhost',
-        port: 3306,
-        user: 'root',
-        password: '',
-        database: 'nestmysql',
+        host: config.getOrThrow<string>('DB_HOST'),
+        port: Number(config.getOrThrow<string>('DB_PORT')),
+        user: config.getOrThrow<string>('DB_USERNAME'),
+        password: config.getOrThrow<string>('DB_PASSWORD'),
+        database: config.getOrThrow<string>('DB_NAME'),
         createDatabaseTable: true,
       }),
     }),
@@ -37,6 +44,6 @@ async function bootstrap() {
   app.use(cookieParser());
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
 
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(config.get<string>('PORT') ?? 3000);
 }
-bootstrap();
+void bootstrap();

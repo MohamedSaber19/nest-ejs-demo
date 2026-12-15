@@ -32,8 +32,11 @@
                     <% products.forEach(product => { %>
                         <div class="col">
                             <div class="card h-100">
-                                <img src="/uploads/<%= product.image %>" class="card-img-top" alt="<%= product.name %>"
-                                 />
+                                <% if (product.image) { %>
+                                <img src="/uploads/<%= product.image %>" class="card-img-top" alt="<%= product.name %>" />
+                                <% } else { %>
+                                <div class="card-img-top bg-light text-secondary text-center py-5">No image</div>
+                                <% } %>
                                 <div class="card-body">
                                     <h5 class="card-title"><%= product.name %></h5>
                                     <p class="card-text"><strong>Price:</strong> $<%= product.price %></p>

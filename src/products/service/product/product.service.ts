@@ -1,11 +1,16 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { rm } from 'fs/promises';
+import { basename, join } from 'path';
 import { ProductDto } from 'src/DTO/product.dto';
 import { Product } from 'src/entities/product';
+import { UPLOADS_DIR } from 'src/products/config/image-upload.options';
 import { Repository } from 'typeorm';
 
 @Injectable()
 export class ProductService {
+  private readonly logger = new Logger(ProductService.name);
+
   constructor(
     @InjectRepository(Product)
     private readonly productRepository: Repository<Product>,
@@ -41,13 +46,17 @@ export class ProductService {
     if (!product) {
       throw new NotFoundException(`Product with ID ${id} not found`);
     }
-    console.log('update', productDto);
+    const previousImage = product.image;
     product.name = productDto.name;
     product.price = productDto.price;
     if (productDto.image) {
       product.image = productDto.image;
     }
-    return this.productRepository.save(product);
+    const updatedProduct = await this.productRepository.save(product);
+    if (previousImage && previousImage !== updatedProduct.image) {
+      await this.deleteImage(previousImage);
+    }
+    return updatedProduct;
   }
 
   async deleteProduct(id: number): Promise<boolean> {
@@ -56,6 +65,18 @@ export class ProductService {
       throw new NotFoundException(`Product with ID ${id} not found`);
     }
     const result = await this.productRepository.remove(product);
+    if (product.image) {
+      await this.deleteImage(product.image);
+    }
     return result ? true : false;
+  }
+
+  /** A leftover file is harmless, so a failure is logged instead of thrown. */
+  private async deleteImage(image: string): Promise<void> {
+    try {
+      await rm(join(UPLOADS_DIR, basename(image)), { force: true });
+    } catch (error) {
+      this.logger.warn(`Could not delete image ${image}: ${String(error)}`);
+    }
   }
 }
