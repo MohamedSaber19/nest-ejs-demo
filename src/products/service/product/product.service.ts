@@ -2,6 +2,7 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { rm } from 'fs/promises';
 import { basename, join } from 'path';
+import type { AuthUser } from 'src/auth/auth-user.type';
 import { ProductDto } from 'src/DTO/product.dto';
 import { Product } from 'src/entities/product';
 import { UPLOADS_DIR } from 'src/products/config/image-upload.options';
@@ -16,21 +17,36 @@ export class ProductService {
     private readonly productRepository: Repository<Product>,
   ) {}
 
-  async addProduct(productDto: ProductDto): Promise<Product> {
+  async addProduct(productDto: ProductDto, owner: AuthUser): Promise<Product> {
     const { name, price, image } = productDto;
-    const product = this.productRepository.create({ name, price, image });
+    const product = this.productRepository.create({
+      name,
+      price,
+      image,
+      ownerId: owner.id,
+    });
     return await this.productRepository.save(product);
   }
 
   async getAllProducts(): Promise<Product[]> {
     return this.productRepository.find({
+      relations: { owner: true },
+      // List the fields so the owner's password hash is never loaded.
+      select: {
+        id: true,
+        name: true,
+        price: true,
+        image: true,
+        ownerId: true,
+        owner: { id: true, username: true },
+      },
       order: {
         price: 'ASC',
       },
     });
   }
 
-  async getProductById(id: number): Promise<Product | null> {
+  async getProductById(id: number): Promise<Product> {
     const product = await this.productRepository.findOne({ where: { id } });
     if (!product) {
       throw new NotFoundException(`Product with ID ${id} not found`);

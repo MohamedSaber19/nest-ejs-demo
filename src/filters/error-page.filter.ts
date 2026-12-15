@@ -10,6 +10,7 @@ import { MAX_IMAGE_SIZE_MB } from 'src/products/config/image-upload.options';
 
 const TITLES: Record<number, string> = {
   400: 'Please check your input',
+  403: 'Not allowed',
   404: 'Not found',
   413: 'File too large',
 };

@@ -48,8 +48,9 @@
                                 <div class="card-body">
                                     <h5 class="card-title fs-6 text-truncate" title="<%= product.name %>"><%= product.name %></h5>
                                     <p class="card-text small"><strong>Price:</strong> $<%= product.price %></p>
+                                    <p class="card-text small text-secondary text-truncate">Added by <%= product.owner ? product.owner.username : 'unknown' %></p>
                                 </div>
-                                <% if (isLoggedIn) { %>
+                                <% if (canEdit(product)) { %>
                                 <div class="card-footer">
                                     <a href="/product/getById/<%= product.id %>" class="btn btn-sm btn-primary">Edit</a>
                                     <form action="/product/delete/<%= product.id %>?_method=DELETE" method="POST" class="d-inline">

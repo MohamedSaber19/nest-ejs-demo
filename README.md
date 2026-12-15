@@ -60,6 +60,14 @@ The project has no migrations yet, so a new database needs `DB_SYNCHRONIZE=true`
 
 Product images can be JPG, PNG, GIF, WebP or AVIF, up to 5 MB. They are stored in `public/uploads`, which is not committed.
 
+## Who can change products
+
+Everyone who is logged in can see all products and add their own. Only a product's owner or an admin can edit or delete it. New accounts are never admins; to make one an admin, run:
+
+```sql
+UPDATE users SET role = 'admin' WHERE username = 'your-username';
+```
+
 ## Tests
 
 ```bash

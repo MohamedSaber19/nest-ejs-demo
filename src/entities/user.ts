@@ -4,6 +4,7 @@ import {
   Entity,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import { UserRole } from 'src/auth/user-role.enum';
 
 @Entity({ name: 'users' })
 export class User {
@@ -15,6 +16,9 @@ export class User {
 
   @Column()
   password!: string;
+
+  @Column({ type: 'enum', enum: UserRole, default: UserRole.User })
+  role!: UserRole;
 
   @CreateDateColumn()
   createdAt!: Date;

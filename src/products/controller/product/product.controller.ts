@@ -10,12 +10,16 @@ import {
   Redirect,
   Render,
   UploadedFile,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import type { AuthUser } from 'src/auth/auth-user.type';
+import { CurrentUser } from 'src/auth/decorators/current-user.decorator';
 import { ProductDto } from 'src/DTO/product.dto';
 import { Product } from 'src/entities/product';
 import { imageUploadOptions } from 'src/products/config/image-upload.options';
+import { ProductOwnerGuard } from 'src/products/guards/product-owner.guard';
 import { ProductService } from 'src/products/service/product/product.service';
 
 @Controller('product')
@@ -28,14 +32,16 @@ export class ProductController {
   async addProduct(
     @Body() productDto: ProductDto,
     @UploadedFile() file: Express.Multer.File,
+    @CurrentUser() user: AuthUser,
   ): Promise<string> {
     if (file) {
       productDto.image = file.filename;
     }
-    await this.productService.addProduct(productDto);
+    await this.productService.addProduct(productDto, user);
     return 'Product created successfully';
   }
 
+  @UseGuards(ProductOwnerGuard)
   @Get('getById/:id')
   @Render('edit-product')
   async getProductById(@Param('id', ParseIntPipe) id: number) {
@@ -43,6 +49,7 @@ export class ProductController {
     return { product };
   }
 
+  @UseGuards(ProductOwnerGuard)
   @Put('update/:id')
   @Redirect('/mystore/home', 302)
   @UseInterceptors(FileInterceptor('image', imageUploadOptions))
@@ -61,6 +68,7 @@ export class ProductController {
     return updatedProduct;
   }
 
+  @UseGuards(ProductOwnerGuard)
   @Delete('delete/:id')
   @Redirect('/mystore/home', 302)
   async deleteProduct(@Param('id', ParseIntPipe) id: number): Promise<string> {
