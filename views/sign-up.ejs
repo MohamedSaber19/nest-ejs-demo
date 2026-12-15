@@ -19,7 +19,7 @@
   <body>
     <%- include('includes/navbar') %>
     <div class="container mt-5" style="max-width: 500px">
-      <form action="/user/sign-up" method="POST" id="signUpForm" novalidate>
+      <form action="/user/sign-up" method="POST" id="signUpForm">
         <h2 class="mb-4">Sign Up</h2>
         <% if (message) { %>
           <div class="alert alert-danger" role="alert">

@@ -19,7 +19,7 @@
   <body>
     <%- include('includes/navbar') %>
     <div class="container mt-5" style="max-width: 500px">
-      <form action="/user/login" method="POST" id="loginForm" novalidate>
+      <form action="/user/login" method="POST" id="loginForm">
         <h2 class="mb-4">Login</h2>
         <% if (message) { %>
           <div class="alert <%=message.includes('created successfully') ? 'alert-success' : 'alert-danger' %>" role="alert">

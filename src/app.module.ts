@@ -12,6 +12,7 @@ import { Product } from './entities/product';
 import { JwtModule } from '@nestjs/jwt';
 import { User } from './entities/user';
 import { AuthMiddleware } from './middleware/auth/auth.middleware';
+import { CurrentUserMiddleware } from './middleware/current-user/current-user.middleware';
 import { ProductModule } from './products/module/product/product.module';
 import { UserModule } from './user/module/user.module';
 
@@ -42,6 +43,7 @@ import { UserModule } from './user/module/user.module';
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
+    consumer.apply(CurrentUserMiddleware).forRoutes('*');
     consumer
       .apply(AuthMiddleware)
       .exclude(

@@ -3,7 +3,8 @@ import { User } from './src/entities/user';
 declare global {
   namespace Express {
     interface Request {
-      user?: User;
+      // Taken from the JWT, which only holds the username.
+      user?: Pick<User, 'username'>;
     }
   }
 }

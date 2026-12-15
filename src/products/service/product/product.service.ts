@@ -12,7 +12,8 @@ export class ProductService {
   ) {}
 
   async addProduct(productDto: ProductDto): Promise<Product> {
-    const product = this.productRepository.create(productDto);
+    const { name, price, image } = productDto;
+    const product = this.productRepository.create({ name, price, image });
     return await this.productRepository.save(product);
   }
 
@@ -41,7 +42,11 @@ export class ProductService {
       throw new NotFoundException(`Product with ID ${id} not found`);
     }
     console.log('update', productDto);
-    this.productRepository.merge(product, productDto);
+    product.name = productDto.name;
+    product.price = productDto.price;
+    if (productDto.image) {
+      product.image = productDto.image;
+    }
     return this.productRepository.save(product);
   }
 

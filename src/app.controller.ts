@@ -1,8 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-import { Controller, Get, Query, Render, Req } from '@nestjs/common';
-import type { Request } from 'express';
-import 'express-session';
+import { Controller, Get, Query, Render } from '@nestjs/common';
 import { ProductService } from './products/service/product/product.service';
 
 @Controller('mystore')
@@ -13,34 +9,30 @@ export class AppController {
   @Render('home')
   async renderPage() {
     const products = await this.productService.getAllProducts();
-    return { products, isLoggedIn: global.isLoggedIn === 'true' };
+    return { products };
   }
 
   @Get('add-product')
   @Render('add-product')
   renderAddProductPage() {
-    return { isLoggedIn: global.isLoggedIn === 'true' };
+    return {};
   }
 
   @Get('login')
   @Render('login')
   renderLoginPage(
-    @Req() req: Request,
     @Query('message') message: string,
     @Query('username') username: string,
   ) {
-    const isLoggedIn = global.isLoggedIn === 'true';
-    return { isLoggedIn: isLoggedIn, message, username };
+    return { message, username };
   }
 
   @Get('sign-up')
   @Render('sign-up')
   renderSignupPage(
-    @Req() req: Request,
     @Query('message') message: string,
     @Query('username') username: string,
   ) {
-    const isLoggedIn = global.isLoggedIn === 'true';
-    return { isLoggedIn: isLoggedIn, message, username };
+    return { message, username };
   }
 }

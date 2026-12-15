@@ -1,7 +1,11 @@
-import { IsEmail } from '@nestjs/class-validator';
+import { IsNotEmpty, IsString } from 'class-validator';
 
 export class UserDTO {
-  @IsEmail()
+  @IsString()
+  @IsNotEmpty({ message: 'Username is required' })
   username!: string;
+
+  @IsString()
+  @IsNotEmpty({ message: 'Password is required' })
   password!: string;
 }

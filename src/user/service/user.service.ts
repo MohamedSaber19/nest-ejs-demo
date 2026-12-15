@@ -18,7 +18,7 @@ export class UserService {
   async createUser(user: UserDTO) {
     const hashedPassword = await bcrypt.hash(user.password, 10);
     const newUser = this.userRepository.create({
-      ...user,
+      username: user.username,
       password: hashedPassword,
     });
     return this.userRepository.save(newUser).catch((error) => {
