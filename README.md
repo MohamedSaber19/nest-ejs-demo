@@ -28,7 +28,13 @@ A small store built with [NestJS](https://nestjs.com), server-rendered [EJS](htt
    cp .env.example .env
    ```
 
-4. Start the app:
+4. Create the tables:
+
+   ```bash
+   pnpm run migration:run
+   ```
+
+5. Start the app:
 
    ```bash
    pnpm run start:dev
@@ -42,11 +48,22 @@ Open <http://localhost:3000/mystore/sign-up> to create an account. If port 3000 
 | --- | --- |
 | `PORT` | Port the app listens on |
 | `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME` | MySQL connection |
-| `DB_SYNCHRONIZE` | `true` creates and alters tables to match the entities. Keep it `false` in production, where it can lose data. |
 | `DB_LOGGING` | `true` prints every SQL query |
 | `JWT_SECRET`, `SESSION_SECRET` | Long random values used to sign logins and session cookies |
 
-The project has no migrations yet, so a new database needs `DB_SYNCHRONIZE=true` on the first start to create its tables.
+## Database changes
+
+Tables are only changed by migrations in `src/database/migrations`, never automatically. After editing an entity:
+
+```bash
+# 1. Write a migration from the difference between the entities and your database
+pnpm run migration:generate src/database/migrations/AddProductDescription
+
+# 2. Read the new file, then apply it
+pnpm run migration:run
+```
+
+`pnpm run migration:revert` undoes the latest migration, and `pnpm run migration:show` lists which ones have run. A new entity also has to be added to `src/database/database.options.ts`.
 
 ## Pages
 
@@ -72,6 +89,6 @@ UPDATE users SET role = 'admin' WHERE username = 'your-username';
 
 ```bash
 pnpm run test      # unit tests
-pnpm run test:e2e  # needs MySQL and a .env file
+pnpm run test:e2e  # needs a .env file and MySQL with its tables created
 pnpm run lint
 ```
